@@ -4,15 +4,13 @@ AI skills from [U.S. Digital Response](https://www.usdigitalresponse.org/) (USDR
 
 A skill is a folder of instructions and reference materials that you add to an AI assistant, such as Claude, ChatGPT or Gemini. The assistant then follows the same translation criteria and glossary every time, chosen to fit the program, language, content type and audience.
 
-> **Status: draft, not ready to use.** The translation prompt, rubric and glossary are being finalized. Downloads will be added here when they're ready.
-
 **These skills produce drafts, not finished translations.** Have a qualified reviewer who is fluent in the language check every translation before you publish it.
 
 ## What's covered
 
 | Program | Language | Content type | Audience | Status |
 |---|---|---|---|---|
-| Unemployment insurance (UI) | Spanish | General | General | Draft: materials being finalized |
+| Unemployment insurance (UI) | Spanish | General | General | Version 1.0 (December 2026) |
 
 "General" means the materials work for any public-facing content, such as flyers, notices, emails, text messages and web pages, and for both claimants and employers.
 
@@ -27,15 +25,22 @@ We're starting with unemployment insurance because that's the most urgent need, 
 
 Both take extra care with account security, fraud and scam messages. Warnings should stay as strong as the English, steps and deadlines shouldn't change, and no phone number or link should be added or altered.
 
-## Which download to use
+## Download
 
-Each skill will have one download per platform, all with the same instructions and materials. Only the Claude download includes scripts: small programs that check phone numbers, links, amounts and glossary terms.
+Each skill has one download per platform, all with the same instructions and materials. Only the Claude download includes scripts: small programs that check phone numbers, links, amounts and glossary terms.
 
-| Platform | Download | How checks are done |
-|---|---|---|
-| Claude | `.skill` | By script, if code execution is on. Otherwise by reading. |
-| ChatGPT | `-no-scripts.skill` | By code that ChatGPT writes itself, if it can run code. Otherwise by reading. |
-| Gemini | `-no-scripts.zip`. Unzip it first, then upload the folder. | By reading. |
+| Platform | Translation | Review | How checks are done |
+|---|---|---|---|
+| Claude | [`usdr-translation.skill`](downloads/usdr-translation.skill?raw=true) | [`usdr-translation-review.skill`](downloads/usdr-translation-review.skill?raw=true) | By script, if code execution is on. Otherwise by reading. |
+| ChatGPT | [`usdr-translation-no-scripts.skill`](downloads/usdr-translation-no-scripts.skill?raw=true) | [`usdr-translation-review-no-scripts.skill`](downloads/usdr-translation-review-no-scripts.skill?raw=true) | By code that ChatGPT writes itself, if it can run code. Otherwise by reading. |
+| Gemini | [`usdr-translation-no-scripts.zip`](downloads/usdr-translation-no-scripts.zip?raw=true) | [`usdr-translation-review-no-scripts.zip`](downloads/usdr-translation-review-no-scripts.zip?raw=true) | By reading. |
+
+**To add a skill:**
+- **Claude:** upload the `.skill` file where your account lets you add skills. Turn on code execution, if you can, so the checks can run.
+- **ChatGPT:** upload the `-no-scripts.skill` file where your workspace lets you add skills.
+- **Gemini:** unzip the `.zip` file first, then upload the folder as a skill. To make sure Gemini uses it, choose the skill by typing `/` in the chat.
+
+Add both skills if you want to translate and review.
 
 **Why the ChatGPT and Gemini downloads don't include scripts** (based on our tests in December 2026):
 - **ChatGPT** accepts a skill that contains Python scripts, but it can't open the script files, so they never run. It may still be able to write and run its own code, depending on your account.
@@ -75,6 +80,13 @@ python3 -m unittest discover tests
 ```
 
 Commit the files in `downloads/` along with your changes. The build stops if any materials are missing or the two skills' glossaries differ.
+
+**Where the materials come from:** the unemployment insurance materials are edited in Google Docs and Sheets, and copied into both skills for each release:
+- [Translation prompt](https://docs.google.com/document/d/1AQRwZ8W_pmqs5atRyC71m3fsKV5o-pbwDvylGgrGfeg)
+- [Evaluation rubric](https://docs.google.com/document/d/11YozmlR8Kc2MDxVSVilaLt86l7WL1xfLCVvokF4Mt74)
+- [Glossary](https://docs.google.com/spreadsheets/d/1DUgAyxRLGJq48P0W9C1BUrIbcFwbk66vQGtTE2uvSFQ) ("UI English-Spanish Glossary" tab)
+
+When you copy them, save the glossary as CSV with the column names in the first row, and update the materials version in both catalogs.
 
 **How materials are organized:** each skill has a `references/catalog.md` that lists which files to use for each program, language, content type and audience. "General" covers any content type or audience that doesn't have its own row. Spanish files go in the `es` folders. To add a program:
 1. Add its glossary to both skills. If it needs its own translation prompt or rubric, add the prompt to `usdr-translation` and the rubric to `usdr-translation-review`.

@@ -77,6 +77,14 @@ class CheckGlossaryTest(unittest.TestCase):
     def test_other_term_used(self):
         self.assertEqual(self.check("Your claim", "Su reclamo"), [[], ["Claim *"]])
 
+    def test_web_addresses_are_not_terms(self):
+        glossary = "English term,Spanish term\nUnemployment Insurance (UI),Seguro de desempleo\n"
+        report = run("check_glossary.py", glossary, "Visit ui.example.gov or email ui@example.gov.",
+                     "Visite ui.example.gov o escriba a ui@example.gov.")
+        self.assertEqual(report["found"] + report["not_found"], [])
+        report = run("check_glossary.py", glossary, "Apply for UI by 8 a.m.", "Solicite el seguro de desempleo.")
+        self.assertEqual([t["english"] for t in report["found"]], ["Unemployment Insurance (UI)"])
+
     def test_alternatives_share_the_rest_of_the_term(self):
         self.assertEqual(self.check("You must work.", "Debe trabajar."), [[], []])
         self.assertEqual(self.check("Suitable new work", "Empleo adecuado"), [["Suitable new job/work"], []])

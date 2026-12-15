@@ -3,11 +3,11 @@
 What this skill covers, and which files to use. Paths are inside `references/`.
 
 **Programs covered:** unemployment insurance
-**Materials version:** draft (not final)
+**Materials version:** 1.0 (December 2026)
 
 | Program | Language | Content type | Audience | Translation prompt | Glossary | Use for | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Unemployment insurance (UI) | Spanish | General | General | `prompts/es/unemployment-insurance.md` | `glossaries/es/unemployment-insurance.csv` | Public-facing content for claimants and employers: flyers, notices, letters, emails, text messages, web pages, and account security or fraud-prevention messages | Draft | Glossary developed with New Jersey |
+| Unemployment insurance (UI) | Spanish | General | General | `prompts/es/unemployment-insurance.md` | `glossaries/es/unemployment-insurance.csv` | Public-facing content for claimants and employers: flyers, notices, letters, emails, text messages, web pages, and account security or fraud-prevention messages | Final | Glossary developed with New Jersey and adapted for general use. Terms marked with an asterisk (*) are tested translations. |
 
 ## How to choose a row
 

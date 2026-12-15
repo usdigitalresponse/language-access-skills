@@ -29,9 +29,9 @@ Check that the language the user wants is in the catalog's **Language** column. 
 
 Ask which state (or territory) the content is for, unless the user has already told you. If the content names a state, ask them to confirm it. Ask at the same time as anything else you need, such as missing content, and wait for the answer before translating.
 
-Use the answer wherever the materials say `[INSERT STATE]` or `[INSERT STATE ABBREVIATION]`. For `[INSERT SYSTEM NAME]`, use the name in the source; if it has none, don't make one up. Never leave one of these placeholders in your result. Placeholders that are part of the user's own content, such as `[NAME]` or `{{date}}`, are different: keep those exactly as they are. If the user would rather not say, continue without naming a state and say so in the fit note.
+Use the answer wherever the materials say `[INSERT STATE]` or `[INSERT STATE ABBREVIATION]`. For `[INSERT AGENCY NAME]` and `[INSERT SYSTEM NAME]`, use the name in the source; if it has none, don't make one up. Never leave one of these placeholders in your result. Placeholders that are part of the user's own content, such as `[NAME]` or `{{date}}`, are different: keep those exactly as they are. If the user would rather not say, continue without naming a state and say so in the fit note.
 
-If the catalog says a glossary was developed with a different state, use its terms, but don't carry over that state's agency names, programs, links, amounts or rules. Flag terms that may work differently in the user's state.
+The materials are written for general use, not for one state. Don't add agency names, programs, links, amounts or rules that the source doesn't have, and flag terms that may work differently in the user's state. Only mention the state a glossary was developed with if the catalog says the glossary is specific to that state.
 
 ## 2. Get the source
 
@@ -73,7 +73,7 @@ Then write a **fit note** of two or three lines: the state, program, content typ
 Search the glossary for every key term in the source (program terms, benefit and eligibility terms, account and security terms, recurring phrases), including partial matches. Keep a short **term list** (English → approved term) and use it consistently. Check each entry's definition and Notes for when it applies. The "Additional translation options / synonyms" column is for reference: use the main Spanish term.
 
 - **Several options or a working note in the Spanish column** (such as "Alternatives for testing"): use the first term and flag it for review.
-- **Capital letters:** entries start with a capital because they're list entries. In a sentence, use normal Spanish capitalization, and keep capitals only for proper names.
+- **Capital letters:** don't copy the glossary's capitalization, which may vary. In a sentence, use normal Spanish capitalization, and keep capitals only for proper names.
 
 ## 6. Translate
 

@@ -30,11 +30,15 @@ from pathlib import Path
 ENGLISH, SPANISH = "english term", "spanish term"
 # Words this short must match exactly: "de" shouldn't match "des"
 SHORT_WORD_LENGTH = 3
+# Web and email addresses, which aren't searched: otherwise "ui.example.gov"
+# would count as a use of the acronym "UI"
+ADDRESS = re.compile(r"\S+@\S+|\S*\w\.[a-z]{2,}\S*", re.I)
 
 
 def fold(text):
-    """Lowercase, without accents, so that "Apelación" matches "apelacion"."""
-    text = unicodedata.normalize("NFD", text.lower())
+    """Lowercase, without accents, so that "Apelación" matches "apelacion".
+    Web and email addresses are removed."""
+    text = unicodedata.normalize("NFD", ADDRESS.sub(" ", text).lower())
     return "".join(c for c in text if not unicodedata.combining(c))
 
 
