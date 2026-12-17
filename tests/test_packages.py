@@ -17,7 +17,13 @@ import build  # noqa: E402
 
 SKILLS, DOWNLOADS = build.ROOT / "skills", build.ROOT / "downloads"
 UI_GLOSSARY = "glossaries/es/unemployment-insurance.csv"
-GLOSSARY = "English term,Spanish term\nOverpayment,Sobrepago\n"
+UI_ENGLISH_GLOSSARY = "glossaries/en/unemployment-insurance.csv"
+GLOSSARIES = {  # made-up glossaries, by language folder
+    "es": "English term,Spanish term\nOverpayment,Sobrepago\n",
+    "en": "English term,English definition\nOverpayment,Money you were paid but weren't owed\n",
+}
+GLOSSARY = GLOSSARIES["es"]
+TRANSLATION_SKILLS = build.PAIRS[0]
 
 
 def contents(data):
@@ -32,10 +38,12 @@ class RepoTest(unittest.TestCase):
         for name in build.SKILLS:
             self.assertIn(f"\nname: {name}\n", (SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
 
-    def test_both_skills_have_the_same_scripts(self):
-        first, second = ({f.name: f.read_bytes() for f in (SKILLS / name / "scripts").glob("*.py")}
-                         for name in build.SKILLS)
-        self.assertEqual(first, second)
+    def test_scripts_with_the_same_name_are_the_same(self):
+        seen = {}  # {script name: contents}
+        for name in build.SKILLS:
+            for script in (SKILLS / name / "scripts").glob("*.py"):
+                self.assertEqual(seen.setdefault(script.name, script.read_bytes()), script.read_bytes(),
+                                 f"{name}/scripts/{script.name} differs from another skill's copy")
 
     @unittest.skipUnless(DOWNLOADS.is_dir(), "no downloads built yet")
     def test_downloads_match_the_skills(self):
@@ -58,8 +66,10 @@ class BuildTest(unittest.TestCase):
         for name in build.SKILLS:
             catalog = (self.skills / name / "references/catalog.md").read_text(encoding="utf-8")
             for material in build.CATALOG_FILE.findall(catalog):
-                self.write(name, material, GLOSSARY if material == UI_GLOSSARY
-                           else build.REQUIRED[build.material_type(material)])
+                if build.material_type(material) == "glossaries":
+                    self.write(name, material, GLOSSARIES[build.glossary_language(material)])
+                else:
+                    self.write(name, material, build.REQUIRED[build.material_type(material)])
 
     def write(self, name, material, text):
         path = self.skills / name / "references" / material
@@ -75,7 +85,7 @@ class BuildTest(unittest.TestCase):
     def test_builds_every_download(self):
         with contextlib.redirect_stdout(io.StringIO()):
             build.build(self.skills, self.downloads)
-        self.assertEqual(len(list(self.downloads.iterdir())), 6)
+        self.assertEqual(len(list(self.downloads.iterdir())), 3 * len(build.SKILLS))
         for name in build.SKILLS:
             full = contents((self.downloads / f"{name}.skill").read_bytes())
             plain = contents((self.downloads / f"{name}-no-scripts.skill").read_bytes())
@@ -83,8 +93,9 @@ class BuildTest(unittest.TestCase):
             self.assertIn(f"{name}/SKILL.md", plain)
             self.assertEqual({Path(p).suffix for p in plain}, {".md", ".csv"})
             # The scripts are the only difference
-            self.assertEqual({p for p in full if p not in plain},
-                             {f"{name}/scripts/check_glossary.py", f"{name}/scripts/compare_elements.py"})
+            scripts = {f"{name}/scripts/{f.name}" for f in (self.skills / name / "scripts").glob("*.py")}
+            self.assertTrue(scripts)
+            self.assertEqual({p for p in full if p not in plain}, scripts)
             self.assertEqual(plain, {p: full[p] for p in plain})
 
     def test_same_files_give_the_same_package(self):
@@ -95,9 +106,20 @@ class BuildTest(unittest.TestCase):
         self.assert_not_built("prompts/es/unemployment-insurance.md is missing")
 
     def test_stops_if_the_glossary_is_empty(self):
-        for name in build.SKILLS:
+        for name in TRANSLATION_SKILLS:
             self.write(name, UI_GLOSSARY, "English term,Spanish term\n")
         self.assert_not_built("has no terms")
+
+    def test_stops_if_an_english_glossary_has_no_definitions(self):
+        for name in build.PAIRS[1]:
+            self.write(name, UI_ENGLISH_GLOSSARY, "English term,English definition\nOverpayment,\n")
+        self.assert_not_built('with "English term" and "English definition"')
+
+    def test_security_wording_ignores_capital_letters(self):
+        self.write("usdr-plain-language", "prompts/en/unemployment-insurance.md",
+                   "Security, fraud and account safety messages")
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.build(self.skills, self.downloads)
 
     def test_stops_if_security_wording_is_missing(self):
         self.write("usdr-translation", "prompts/es/unemployment-insurance.md", "Translate this.")
@@ -105,7 +127,11 @@ class BuildTest(unittest.TestCase):
 
     def test_stops_if_the_glossaries_differ(self):
         self.write("usdr-translation", UI_GLOSSARY, GLOSSARY + "Hearing,Audiencia\n")
-        self.assert_not_built("different glossaries")
+        self.assert_not_built("usdr-translation and usdr-translation-review have different glossaries")
+
+    def test_stops_if_a_plain_language_pair_differs(self):
+        self.write("usdr-plain-language", UI_ENGLISH_GLOSSARY, GLOSSARIES["en"] + "Hearing,A meeting\n")
+        self.assert_not_built("usdr-plain-language and usdr-plain-language-review have different glossaries")
 
     def test_stops_if_the_description_doesnt_match_the_catalog(self):
         for name in build.SKILLS:
