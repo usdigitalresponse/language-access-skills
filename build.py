@@ -7,7 +7,7 @@ Run it from the repo, with nothing to install:
 
 What it does
 ------------
-1. Checks that both skills are ready (see `problems`). If anything is wrong,
+1. Checks that every skill is ready (see `problems`). If anything is wrong,
    it lists every problem and stops without writing any files.
 2. Packages each folder in skills/ into three downloads:
 
@@ -38,8 +38,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-# The skills to package. Each name is a folder in skills/.
-SKILLS = ["usdr-translation", "usdr-translation-review"]
+# The skills to package, in pairs: a skill and the skill that reviews its work.
+# Each name is a folder in skills/. The two skills in a pair must use the same
+# programs, materials version and glossaries (see `problems`).
+PAIRS = [
+    ("usdr-translation", "usdr-translation-review"),
+    ("usdr-plain-language", "usdr-plain-language-review"),
+]
+SKILLS = [name for pair in PAIRS for name in pair]
 
 # The folder in each skill that's left out of the no-scripts version.
 SCRIPTS_FOLDER = "scripts"
@@ -51,12 +57,20 @@ NO_SCRIPTS_TYPES = {".md", ".csv"}
 # Files that computers create on their own, which never belong in a download.
 JUNK = {"__pycache__", ".DS_Store", ".pytest_cache"}
 
-# Columns every glossary must have. check_glossary.py looks for them too.
+# Columns every glossary must have: "English term", plus a second column that
+# depends on the glossary's language folder, such as glossaries/es/. A term
+# counts only if both are filled in. check_glossary.py looks for the Spanish
+# columns too.
 ENGLISH_COLUMN = "English term"
 SPANISH_COLUMN = "Spanish term"
+SECOND_COLUMN = {
+    "es": SPANISH_COLUMN,  # translation glossaries
+    "en": "English definition",  # plain language glossaries
+}
 
-# Wording each prompt and rubric must contain, by the folder it's in. These are
-# the rules that protect readers from scams, so an update must not drop them.
+# Wording each prompt and rubric must contain, by the folder it's in, ignoring
+# capital letters. These are the rules that protect readers from scams, so an
+# update must not drop them.
 REQUIRED = {
     "prompts": "Security, Fraud and Account Safety",
     "rubrics": "limits this score to 2",
@@ -103,8 +117,14 @@ def material_type(material):
     return folder
 
 
-def glossary_terms(data):
-    """Count the glossary's complete entries: those with English and Spanish.
+def glossary_language(material):
+    """The language folder a glossary is in, such as "es" in glossaries/es/."""
+    return Path(material).parts[1]
+
+
+def glossary_terms(data, second_column=SPANISH_COLUMN):
+    """Count the glossary's complete entries: those with an English term and
+    something in the second column (see SECOND_COLUMN).
 
     The column names must be in the first row. If a title is above them, the
     columns aren't found and the count is 0, which stops the build.
@@ -113,7 +133,7 @@ def glossary_terms(data):
     text = io.StringIO(data.decode("utf-8-sig"), newline="")
     return sum(
         1 for row in csv.DictReader(text)
-        if (row.get(ENGLISH_COLUMN) or "").strip() and (row.get(SPANISH_COLUMN) or "").strip()
+        if (row.get(ENGLISH_COLUMN) or "").strip() and (row.get(second_column) or "").strip()
     )
 
 
@@ -126,13 +146,16 @@ def material_problem(references, material):
         return f"references/{material} is missing"
 
     if material_type(material) == "glossaries":
-        if not glossary_terms(path.read_bytes()):
+        second_column = SECOND_COLUMN.get(glossary_language(material))
+        if not second_column:
+            return f"{material} is in a language folder that SECOND_COLUMN in build.py doesn't list"
+        if not glossary_terms(path.read_bytes(), second_column):
             return (f"{material} has no terms, or its first row isn't a header "
-                    f'with "{ENGLISH_COLUMN}" and "{SPANISH_COLUMN}"')
+                    f'with "{ENGLISH_COLUMN}" and "{second_column}"')
         return None
 
     wording = REQUIRED[material_type(material)]
-    if wording not in path.read_text(encoding="utf-8"):
+    if wording.lower() not in path.read_text(encoding="utf-8").lower():
         return f'{material} is missing the security wording "{wording}"'
     return None
 
@@ -151,13 +174,22 @@ def problems(skills):
     - every file in the catalog exists and is usable (see `material_problem`)
     - the no-scripts version would contain only allowed file types
 
-    Then checks that the skills have the same programs, materials version and
-    glossaries. Otherwise, the review could mark down a correct translation.
+    Then checks that the two skills in each pair have the same programs,
+    materials version and glossaries. Otherwise, the review could mark down
+    correct work.
     """
+    found = []
+    for pair in PAIRS:
+        found += pair_problems(skills, pair)
+    return found
+
+
+def pair_problems(skills, pair):
+    """The problems in one pair of skills (see `problems`)."""
     found = []
     programs, versions, glossaries = [], [], []  # one entry per skill, to compare
 
-    for name in SKILLS:
+    for name in pair:
         references = skills / name / "references"
         catalog = read_catalog(skills, name)
         covered = programs_covered(catalog)
@@ -182,12 +214,13 @@ def problems(skills):
         versions.append(materials_version(catalog))
         glossaries.append(skill_glossaries)
 
+    names = " and ".join(pair)
     if not all_the_same(programs):
-        found.append(f"The two skills cover different programs: {programs}")
+        found.append(f"{names} cover different programs: {programs}")
     if not all_the_same(versions):
-        found.append(f"The two skills have different materials versions: {versions}")
+        found.append(f"{names} have different materials versions: {versions}")
     if not all_the_same(glossaries):
-        found.append("The two skills have different glossaries")
+        found.append(f"{names} have different glossaries")
     return found
 
 
@@ -255,9 +288,10 @@ def build(skills, downloads):
         print(f"Built {downloads.name}/{name}")
 
     # Drafts can be built for testing, so this is a reminder and not an error
-    if any(is_draft(read_catalog(skills, name)) for name in SKILLS):
-        print("Note: the catalogs still mark materials as a draft. "
-              "Update the version and status before publishing.")
+    drafts = [name for name in SKILLS if is_draft(read_catalog(skills, name))]
+    if drafts:
+        print(f"Note: these catalogs still mark materials as a draft: {', '.join(drafts)}. "
+              "Update the version and status when the materials are final.")
 
 
 if __name__ == "__main__":

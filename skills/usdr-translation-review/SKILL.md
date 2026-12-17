@@ -88,14 +88,24 @@ Then, whichever option you used:
 
 ## 6. Score
 
-For each rubric criterion, using the rubric's own scoring descriptions:
+**Settle all five scores before you write anything.** For each rubric criterion, using the rubric's own scoring descriptions:
 - **Score** (1–5).
 - **Recommendations:** every instance that would raise the score, as the rubric asks: quote the exact translation (and the English when it matters), say what to change it to, and start with an action verb. No general commentary. "None" is a fine answer.
 - **Priority** (the rubric's levels): the most serious issue in that criterion.
 
 **Apply the rubric's security limit:** any softened, dropped or reversed warning, changed or added contact method, or missing or reordered security step caps Accuracy & Relevance at 2, with Critical priority, however good the rest is.
 
-Then compute the **overall weighted score** yourself with the rubric's weights, and show the arithmetic in one line. The **overall priority** is the most serious priority across criteria.
+Then compute the **overall weighted score** once, with the rubric's weights:
+
+> (Accuracy × 0.30) + (Clarity × 0.25) + (Cultural sensitivity × 0.20) + (Tone × 0.15) + (Consistency × 0.10)
+
+These are the unemployment insurance rubric's weights. If the rubric you're using has different weights, use those.
+
+- **Check it before you write it:** the result must be between the lowest and highest of the five scores. If all five are the same, the result equals them. If it doesn't pass, recompute.
+- **Show the working in one line of plain text,** each multiplication and then the total, such as "(2 × 0.30 = 0.60) + (5 × 0.25 = 1.25) + (5 × 0.20 = 1.00) + (5 × 0.15 = 0.75) + (5 × 0.10 = 0.50) = 4.10". If you can't run code, work it out this way, step by step, before you write it. Round to two decimal places. Don't use math notation or formatting, and don't show corrections or a second attempt: if the check fails, fix it before writing the line.
+- **If you change any score later, recompute** and update every place the score appears.
+
+The **overall priority** is the most serious priority across criteria. Write the summary last, after the scores table is final, even though it appears first, and use the same score and priority everywhere in the report.
 
 ## 7. Present it
 
